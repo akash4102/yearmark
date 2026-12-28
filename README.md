@@ -100,7 +100,7 @@ railway up                  # first deploy from the linked repo (or push to main
 railway domain              # creates the free https://<name>.up.railway.app domain
 ```
 
-Once the service is connected to GitHub, every push to `main` redeploys automatically.
+If Railway asks you to connect GitHub while applying, approve the Railway GitHub App for `akash4102/yearmark` — that is what enables automatic deploys on every push to `main` (and requires your GitHub account to have contributor access to the repo).
 
 #### Option B — Railway dashboard (no CLI)
 
