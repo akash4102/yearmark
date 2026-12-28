@@ -77,9 +77,50 @@ The database and its parent folder are created on first start. To start over, st
 
 Yearmark needs a host that can run Node 24 and keep a file on disk, because its database is a single SQLite file. Hosts whose free tiers wipe the filesystem (for example Render's free web services) will lose data; a persistent volume or a small VM works.
 
-### Docker (Fly.io, Railway, any container host)
+### Railway (free plan)
 
-The repo ships with a multi-stage `Dockerfile` (`node:24-slim`, builds the client, runs `node server/src/index.js`). It expects a volume mounted at `/data` and defaults to `YEARMARK_DB=/data/yearmark.db`.
+The repository is ready to deploy on [Railway](https://railway.com) as a single service with a persistent volume:
+
+- **`Dockerfile`** — multi-stage `node:24-slim` image; builds the React client, prunes dev dependencies, runs `node server/src/index.js`, exposes `PORT`, and defaults to `YEARMARK_DB=/data/yearmark.db`. Railway detects the root Dockerfile automatically.
+- **`.railway/railway.ts`** — Railway Infrastructure as Code (the current replacement for the deprecated `railway.json` / `railway.toml`). It declares the `yearmark` project, the `yearmark` service sourced from `github("akash4102/yearmark")` on `main`, the Dockerfile builder, the `/api/health` healthcheck, 1 replica, the two environment variables and the `yearmark-data` volume mounted at `/data`.
+- **`AGENTS.md`** — deployment notes read by coding agents and the Railway Agent (volume path, env vars, single-replica SQLite rule, free-plan limits).
+
+#### Option A — Railway CLI (creates everything from `.railway/railway.ts`)
+
+```bash
+# One-time installs
+brew install railway        # or: npm i -g @railway/cli
+npm ci                      # installs the `railway` IaC SDK used to evaluate .railway/railway.ts
+
+railway login               # opens the browser; signs up or signs in
+railway init --name yearmark   # creates and links an empty project
+railway config plan         # previews: + create service yearmark, + create volume yearmark-data, + variables
+railway config apply        # creates the service, volume mount, env vars and settings
+railway up                  # first deploy from the linked repo (or push to main once GitHub source is connected)
+railway domain              # creates the free https://<name>.up.railway.app domain
+```
+
+Once the service is connected to GitHub, every push to `main` redeploys automatically.
+
+#### Option B — Railway dashboard (no CLI)
+
+1. Go to <https://railway.com/new> → **Deploy from GitHub repo** → pick `akash4102/yearmark` (grant the Railway GitHub App access if asked) → **Deploy Now**. Railway uses the root `Dockerfile` automatically; no build or start command is needed.
+2. Open the service → **Settings → Volumes → Add Volume**, mount path `/data`. (Or right-click the canvas → **Volume** → attach to the service at `/data`.)
+3. **Variables** tab → add `YEARMARK_DB=/data/yearmark.db` and `NODE_ENV=production` (`PORT` is injected by Railway).
+4. **Settings → Networking → Generate Domain** → gives you `https://<name>.up.railway.app`.
+5. **Settings → Healthcheck** → path `/api/health` (optional but recommended); keep replicas at **1**.
+
+Without the `/data` volume, the SQLite database is wiped on every deploy, restart or sleep-wake — always add it before entering real data.
+
+#### Free-plan facts (Railway, December 2026)
+
+- **$0/month, no credit card**: $5 of usage credit each month, 1 project, up to 3 services, 1 volume of 0.5 GB, 1 vCPU / 0.5 GB RAM per service, 1 replica.
+- **Serverless sleep**: services sleep after 5–10 minutes without outbound traffic and wake on the next request (the first page load after idle can take a few seconds). The SQLite volume keeps its data while asleep.
+- **No region choice** on Free — Railway places the service and volume. **Custom domains and volume backups** need a paid plan; the free `*.up.railway.app` domain includes HTTPS.
+- **Trial → Free**: new accounts start with a 30-day Trial. When it ends, switch the workspace to the **Free** plan from the Plans page so the service keeps running at $0.
+- **Builds happen on Railway**: `client/dist` is gitignored, so do not expect it to exist in the repo — the Dockerfile builds it.
+
+### Docker (other hosts or local)
 
 ```bash
 # Build and run locally with a named volume
@@ -88,7 +129,6 @@ docker run --rm -p 4000:4000 -v yearmark_data:/data yearmark
 ```
 
 - **Fly.io** — `fly launch --no-deploy`, add a volume (`fly volumes create yearmark_data --size 1`) mounted at `/data`, then `fly deploy`.
-- **Railway** — create a project from the repo, add a volume mounted at `/data`, set `YEARMARK_DB=/data/yearmark.db` if you change the mount path, and generate a domain. The Dockerfile is detected automatically, and the server already listens on the platform's `PORT`.
 - **Oracle Cloud / any VPS** — install Node 24, clone the repo, run `npm ci && npm run build`, keep `npm start` alive with `systemd`, and put Caddy or nginx in front for HTTPS. Free subdomains such as DuckDNS work with Let's Encrypt.
 
 ### Backups
@@ -134,6 +174,8 @@ yearmark/
 ├── package-lock.json
 ├── Dockerfile                # multi-stage production image (Node 24, volume at /data)
 ├── .dockerignore
+├── .railway/railway.ts       # Railway Infrastructure as Code (service, volume, env, healthcheck)
+├── AGENTS.md                 # deployment contract for agents / Railway Agent
 ├── .env.example              # PORT / YEARMARK_DB template for local .env
 ├── .nvmrc                    # Node 24
 ├── .gitignore
