@@ -28,9 +28,9 @@ COPY --from=build /app/server ./server
 COPY --from=build /app/client/package.json ./client/package.json
 COPY --from=build /app/client/dist ./client/dist
 
-# Mount a persistent volume at /data so the SQLite database survives restarts and redeploys.
+# Mount a persistent Railway volume at /data so the SQLite database survives restarts and redeploys.
+# (Railway rejects the Dockerfile VOLUME instruction, so the mount is configured on the service.)
 RUN mkdir -p /data
-VOLUME ["/data"]
 EXPOSE 4000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
