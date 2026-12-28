@@ -1,0 +1,433 @@
+/* ==========================================================================
+   Yearmark — goal cards, progress, status, toast, confirm
+   ========================================================================== */
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.goal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid rgba(231, 225, 212, 0.9);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease),
+    border-color 0.24s ease;
+}
+
+.goal-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--cat, var(--brand));
+  opacity: 0.85;
+}
+
+.goal-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(215, 207, 191, 0.95);
+  box-shadow: 0 14px 32px rgba(28, 42, 36, 0.085);
+}
+
+.goal-card-main {
+  display: block;
+  width: 100%;
+  padding: 20px 18px 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.goal-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.goal-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--cat-soft, var(--brand-soft));
+  color: var(--cat, var(--brand));
+}
+
+.goal-headings {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.goal-cat {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goal-headings h3 {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 750;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.goal-card-top .status-pill {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.goal-metrics {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.goal-primary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  min-width: 0;
+}
+
+.goal-achieved {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--forest);
+}
+
+.goal-target {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.goal-remaining {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.goal-remaining.is-done {
+  color: var(--brand);
+}
+
+.goal-progress {
+  margin-top: 13px;
+}
+
+.goal-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.goal-progress-meta strong {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.goal-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 18px 18px;
+}
+
+.goal-quick-btn {
+  flex: 1;
+  justify-content: center;
+  border-radius: 12px;
+  min-height: 38px;
+  font-size: 12.5px;
+}
+
+.goal-open-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.goal-open-btn:hover {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fff;
+}
+
+/* ------------------------------ Progress ------------------------------ */
+
+.progress-track {
+  position: relative;
+  width: 100%;
+  border-radius: 999px;
+  background: #ede8dd;
+}
+
+.progress-sm {
+  height: 5px;
+}
+
+.progress-md {
+  height: 7px;
+}
+
+.progress-lg {
+  height: 9px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.5s var(--ease);
+}
+
+.progress-marker {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: calc(100% + 6px);
+  border-radius: 3px;
+  background: #8d9a91;
+  box-shadow: 0 0 0 2px #fff;
+  transform: translate(-50%, -50%);
+  transition: left 0.5s var(--ease);
+}
+
+/* ------------------------------ Status pills ------------------------------ */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.status-pill-sm {
+  padding: 2px 7px;
+  font-size: 10px;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-completed {
+  background: #dff1e6;
+  color: #1b6a47;
+}
+
+.status-ahead {
+  background: #dff1ea;
+  color: #12644f;
+}
+
+.status-on-track {
+  background: #e8f0ea;
+  color: #2c5c48;
+}
+
+.status-behind {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.status-at-risk,
+.status-missed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.status-upcoming {
+  background: #ecefe9;
+  color: #657069;
+}
+
+/* ------------------------------ Confirm dialog ------------------------------ */
+
+.confirm-body {
+  padding: 30px 28px 8px;
+  text-align: center;
+}
+
+.confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.confirm-icon-primary {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.confirm-body h2 {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--forest);
+}
+
+.confirm-message {
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.confirm-message strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ------------------------------ Toast ------------------------------ */
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 11px 12px 11px 14px;
+  border-radius: 16px;
+  background: #153a2b;
+  color: #fbf6ea;
+  box-shadow: 0 18px 44px rgba(18, 38, 29, 0.3);
+  font-size: 12.5px;
+  font-weight: 650;
+  animation: toastIn 0.28s var(--ease) both;
+}
+
+.toast-error {
+  background: #7c2d27;
+  box-shadow: 0 18px 44px rgba(80, 24, 20, 0.3);
+}
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+
+.toast-error .toast-icon {
+  color: #ffd9d4;
+}
+
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.toast-action {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffe2a0;
+  font-size: 11.5px;
+  font-weight: 800;
+  transition: background 0.16s ease;
+}
+
+.toast-action:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.toast-action:disabled {
+  opacity: 0.6;
+}
+
+.toast-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(251, 246, 234, 0.65);
+}
+
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .goal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toast {
+    right: 16px;
+    bottom: 84px;
+    left: 16px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .goal-grid {
+    grid-template-columns: 1fr;
+  }
+}
